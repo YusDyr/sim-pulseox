@@ -53,3 +53,35 @@
 | [MAX30102 GY-MAX30102](https://www.aliexpress.com/item/1005006202823989.html) | £1.70 | 401 / 4.8 | то же |
 | [LiPo 502030 250 мА·ч, PH2.0](https://www.aliexpress.com/item/1005008844519039.html) | £3.24 | 334 / 4.9 | плата защиты не указана, смотреть фото |
 | [LiPo 502030 250 мА·ч](https://www.aliexpress.com/item/1005009733766937.html) | £1.73 | 124 / 4.7 | то же |
+
+## Цены на aliexpress.ru, в рублях
+
+Со страниц поиска aliexpress.ru 2026-12-07, без доставки, отсортировано по числу покупок. Это цена
+самого дешёвого варианта в лоте, поэтому вариант проверять в карточке. Сравнение плат и экранов —
+в [OPTIONS.md](OPTIONS.md).
+
+| Товар | Цена | Купили | Замечание |
+|---|---|---|---|
+| [Seeed XIAO nRF52840 (BLE)](https://aliexpress.ru/item/1005013003366124.html) | 1262 ₽ | 3 | 11 GPIO, хватает при OLED |
+| [Seeed XIAO nRF52840 Plus / Sense Plus](https://aliexpress.ru/item/1005012995445672.html) | 2091 ₽ | 8 | брать Plus без Sense |
+| [Seeed XIAO MG24 (EFR32MG24)](https://aliexpress.ru/item/1005013519408446.html) | 1069 ₽ | — | [ещё лоты](https://aliexpress.ru/wholesale?SearchText=xiao+mg24) 1040–1430 ₽ |
+| [Seeed XIAO nRF54L15](https://aliexpress.ru/item/1005010314087043.html) | 1259 ₽ | 21 | |
+| [TENSTAR SuperMini nRF52840](https://aliexpress.ru/item/1005006282506884.html) | 290 ₽ | 3658 | 18×33, клон nice!nano v2 |
+| [Плата nRF52840, совместимая с nice!nano v2](https://aliexpress.ru/item/1005007266112508.html) | 359 ₽ | 2304 | то же |
+| [HZWDONE nRF52840](https://aliexpress.ru/item/1005012952672328.html) | 369 ₽ | 900 | то же |
+| [WeAct CH592F core](https://aliexpress.ru/item/1005006117859297.html) | 164 ₽ | 3192 | без зарядки |
+| [TENSTAR ESP32-C3 SuperMini](https://aliexpress.ru/item/1005006406538478.html) | 270 ₽ | 44234 | без зарядки |
+| [ESP32-C6 SuperMini](https://aliexpress.ru/item/1005009516652135.html) | 260 ₽ | 9187 | без зарядки |
+| [OLED 0.96" 128×64 ideaspark](https://aliexpress.ru/item/1005004355547926.html) | 113 ₽ | 50096 | проверить в карточке, есть ли SPI-вариант (7 пин) |
+| [OLED 0.96" TENSTAR](https://aliexpress.ru/item/32643950109.html) | 123 ₽ | 15065 | то же |
+| [OLED 0.96" Estardyn, белый / синий / жёлто-синий](https://aliexpress.ru/item/1005005334725405.html) | 148 ₽ | 5644 | то же |
+| [OLED 0.91" 128×32 TENSTAR](https://aliexpress.ru/item/32798439084.html) | 109 ₽ | 18685 | |
+| [Цветной OLED 0.95" 96×64 SSD1331](https://aliexpress.ru/item/1005007089174860.html) | 719 ₽ | 226 | |
+| [Цветной OLED 0.95" 96×64 diymore](https://aliexpress.ru/item/32790785282.html) | 489 ₽ | 130 | |
+| [IPS 0.96" 80×160 ST7735, 13 пин](https://aliexpress.ru/item/1005003806330978.html) | 63 ₽ | 2848 | голая панель |
+| [IPS 0.96" 80×160 Estardyn, модуль](https://aliexpress.ru/item/1005001621932172.html) | 111 ₽ | 885 | |
+| [Sharp LS013B7DH05 1.26"](https://aliexpress.ru/item/1005011844685398.html) | 1799 ₽ | 17 | |
+| [MAX30102 Liludin](https://aliexpress.ru/item/1005007474017771.html) | 113 ₽ | 845 | размер платы смотреть на фото |
+| [GY-MAX30102](https://aliexpress.ru/item/1005006201556267.html) | 123 ₽ | 715 | то же |
+| [LiPo 502030 250 мА·ч YTBNA](https://aliexpress.ru/item/1005006762177546.html) | 302 ₽ | 381 | плата защиты: смотреть фото |
+| [LiPo 502030 250 мА·ч, PH2.0](https://aliexpress.ru/item/1005006412770583.html) | 499 ₽ | 366 | то же |

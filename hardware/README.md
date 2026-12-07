@@ -15,8 +15,9 @@ LCD на макетке), поэтому конструкция своя.
 | [`model.py`](model.py) | модель на Python (manifold3d): рендер, проверка пересечений, экспорт STL. OpenSCAD не нужен |
 | [`enclosure.scad`](enclosure.scad) | та же модель для OpenSCAD, параметры синхронизированы с `model.py` |
 | [`renders/overview.png`](renders/overview.png) | превью: закрыт, открыт на 30°, разрез, внутренности |
-| [`SOURCING.md`](SOURCING.md) | ссылки на AliExpress: доноры, платы, дисплей, MAX30102, аккумулятор |
+| [`SOURCING.md`](SOURCING.md) | ссылки на AliExpress (£ и ₽): доноры, платы, дисплей, MAX30102, аккумулятор |
 | [`ALT-NRF52840.md`](ALT-NRF52840.md) | вариант на nRF52840 + BLE: распиновка, питание, стоимость, макет экрана |
+| [`OPTIONS.md`](OPTIONS.md) | какие бывают платы BLE и экраны (OLED / TFT / Sharp), токи, цены на aliexpress.ru |
 
 ```bash
 # проверка пересечений + рендер (по умолчанию), STL в hardware/stl/

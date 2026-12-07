@@ -15,6 +15,7 @@ LCD на макетке), поэтому конструкция своя.
 | [`model.py`](model.py) | модель на Python (manifold3d): рендер, проверка пересечений, экспорт STL. OpenSCAD не нужен |
 | [`enclosure.scad`](enclosure.scad) | та же модель для OpenSCAD, параметры синхронизированы с `model.py` |
 | [`renders/overview.png`](renders/overview.png) | превью: закрыт, открыт на 30°, разрез, внутренности |
+| [`SOURCING.md`](SOURCING.md) | ссылки на AliExpress: доноры и плата |
 
 ```bash
 # проверка пересечений + рендер (по умолчанию), STL в hardware/stl/

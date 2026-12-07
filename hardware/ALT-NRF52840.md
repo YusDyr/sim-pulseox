@@ -9,10 +9,12 @@ BLE на Nordic nRF52840 потребляет в разы меньше, чем W
 **Seeed XIAO nRF52840 Plus**: тот же размер 21×17.8 мм, поэтому корпус, компоновка и рендеры
 не меняются.
 
-![Экран](renders/screen_mockup.png)
+![Экран](renders/screen-tft.png)
 
-Макет экрана OLED 128×64 в масштабе пикселей ([`screen_mockup.py`](../firmware/mockups/screen_mockup.py)).
-Внешне прибор тот же, что на [обзорном рендере](renders/overview.png).
+Макет экрана TFT 160×80 в масштабе пикселей ([`screen_mockup.py`](../firmware/mockups/screen_mockup.py));
+макет OLED 128×64 — [screen-oled.png](renders/screen-oled.png). Компоновка с XIAO и TFT — вариант
+`xiao-tft` ([рендер](renders/overview-xiao-tft.png)), с XIAO и OLED — `xiao-oled`
+([рендер](renders/overview-xiao-oled.png)).
 
 ## Как это устроено
 

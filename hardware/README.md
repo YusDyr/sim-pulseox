@@ -3,7 +3,7 @@
 Муляж, который ничего не измеряет: показывает SpO2, пульс и плетизмограмму, заданные инструктором
 по Bluetooth LE. Форма как у обычного пальцевого оксиметра: две половинки на пружинной петле.
 
-![Обзор](renders/overview.png)
+![Обзор](renders/overview-supermini-oled.png)
 
 Готовых открытых проектов корпуса под такую задачу не нашёл (на GitHub только учебные поделки с
 LCD на макетке), поэтому конструкция своя.
@@ -14,19 +14,34 @@ LCD на макетке), поэтому конструкция своя.
 |---|---|
 | [`model.py`](model.py) | модель на Python (manifold3d): рендер, проверка пересечений, экспорт STL. OpenSCAD не нужен |
 | [`enclosure.scad`](enclosure.scad) | та же модель для OpenSCAD, параметры синхронизированы с `model.py` |
-| [`renders/overview.png`](renders/overview.png) | превью: закрыт, открыт на 30°, разрез, внутренности |
+| [`renders/`](renders/) | превью каждого варианта (закрыт, открыт на 30°, разрез, внутренности) и макеты экранов, таблица ниже |
 | [`SOURCING.md`](SOURCING.md) | ссылки на AliExpress (£ и ₽): доноры, платы, дисплей, MAX30102, аккумулятор |
 | [`ALT-NRF52840.md`](ALT-NRF52840.md) | вариант на nRF52840 + BLE: распиновка, питание, стоимость, макет экрана |
 | [`OPTIONS.md`](OPTIONS.md) | какие бывают платы BLE и экраны (OLED / TFT / Sharp), токи, цены на aliexpress.ru |
+| [`PRIOR-ART.md`](PRIOR-ART.md) | готовые 3D-модели, корпуса-заготовки и доноры, открытые проекты железа и софта |
 
 ```bash
-# проверка пересечений + рендер (по умолчанию), STL в hardware/stl/
+# проверка пересечений + рендер всех вариантов (по умолчанию), STL в hardware/stl/<вариант>/
 uv run --no-project --with manifold3d --with matplotlib --with numpy python hardware/model.py check render stl
+# один вариант
+uv run --no-project --with manifold3d --with matplotlib --with numpy python hardware/model.py --variant xiao-oled check render
+# макеты экранов
+uv run --no-project --with matplotlib --with numpy python firmware/mockups/screen_mockup.py
 ```
 
+Корпус один, а плата и экран бывают разные. Каждое сочетание собрано как вариант (`VARIANTS` в
+[`model.py`](model.py), `board` и `display` в [`enclosure.scad`](enclosure.scad)). Отличаются
+положение платы, вырез под USB-C и размеры модуля экрана; окно, петля и аккумулятор общие.
+
+| Вариант | Плата | Экран | Превью | Макет экрана |
+|---|---|---|---|---|
+| `supermini-oled` (основной) | [SuperMini nRF52840](https://aliexpress.ru/item/1005006282506884.html), USB-C в торец | [OLED SSD1306 128×64](https://aliexpress.ru/wholesale?SearchText=0.96+oled+ssd1306) | [overview-supermini-oled.png](renders/overview-supermini-oled.png) | [screen-oled.png](renders/screen-oled.png) |
+| `xiao-oled` (запасной) | [XIAO nRF52840](https://wiki.seeedstudio.com/XIAO_BLE/), USB-C в правую стенку | OLED SSD1306 128×64 | [overview-xiao-oled.png](renders/overview-xiao-oled.png) | [screen-oled.png](renders/screen-oled.png) |
+| `xiao-tft` | XIAO nRF52840 Plus ([ALT-NRF52840.md](ALT-NRF52840.md)) или XIAO ESP32-S3 Plus ([v0.2](https://github.com/YusDyr/sim-pulseox/blob/306a95c/hardware/README.md)) | [IPS TFT ST7735S 80×160](http://www.lcdwiki.com/0.96inch_IPS_Module) | [overview-xiao-tft.png](renders/overview-xiao-tft.png) | [screen-tft.png](renders/screen-tft.png) |
+
 `check` проверяет компоненты против корпуса и друг друга, а также верхнюю половину против нижней
-при раскрытии на 0/10/20/30°. Ещё он печатает щель для пальца у датчика: сейчас 9.8 мм в закрытом
-положении и 15.6 мм при раскрытии.
+при раскрытии на 0/10/20/30°, для каждого варианта. Ещё он печатает щель для пальца у датчика:
+сейчас 9.8 мм в закрытом положении и 15.6 мм при раскрытии. Все три варианта проходят без пересечений.
 
 ## Два пути
 

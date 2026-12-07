@@ -4,7 +4,10 @@ Renders previews with matplotlib, checks parts for collisions, exports STL.
 No OpenSCAD needed:
 
     uv run --no-project --with manifold3d --with matplotlib --with numpy \
-        python hardware/model.py [check] [render] [stl]
+        python hardware/model.py [--variant NAME|all] [check] [render] [stl]
+
+Variants (board x display) are listed in VARIANTS; the default is all of them.
+Each one writes renders/overview-<variant>.png and stl/<variant>/*.stl.
 
 Keep the parameters in sync with enclosure.scad.
 Axes: X along the finger (0 = finger entry), Y across, Z up.
@@ -37,18 +40,41 @@ groove_r, groove_z, groove_end, cavity_x = 11.5, 13.7, 52, 53.5
 pad_t, top_pad_t, top_pad_groove = 1.5, 3.0, 2.5
 
 # ---------------------------------------------------------------- components (MEASURE)
-disp_pcb = (27.3, 27.8, 1.2)          # 0.96" OLED SSD1306 SPI module (typical listing)
-disp_panel = (26.7, 19.26, 1.45)      # UG-2864HSWEG01 panel outline
-disp_active = (21.744, 10.864)        # UG-2864HSWEG01 active area
+# Boards and displays differ per variant: use(<variant>) copies their parameters into the globals below.
+BOARDS = {
+    # SuperMini nRF52840 (nice!nano v2 clone): over the LiPo and the MAX30102, mid-mount USB-C to the hinge end (+X)
+    "supermini": dict(mcu=(33.0, 18.0, 1.0), mcu_pos=(28.6, -9.0), mcu_z=6.8, usb_side="end"),
+    # Seeed XIAO (nRF52840 / nRF52840 Plus / ESP32-S3 Plus, all 21x17.8): rotated, top-mount USB-C to the right wall (+Y);
+    # room under the board for wires on the back pads
+    "xiao": dict(mcu=(17.8, 21, 1.0), mcu_pos=(38, -4.9), mcu_z=5.2, usb_side="side"),
+}
+DISPLAYS = {
+    # 0.96" OLED SSD1306 SPI module: PCB from typical listings, panel and active area from UG-2864HSWEG01
+    "oled": dict(disp_pcb=(27.3, 27.8, 1.2), disp_panel=(26.7, 19.26, 1.45), disp_active=(21.744, 10.864)),
+    # 0.96" IPS ST7735S 80x160 module (lcdwiki MSP0961: PCB 30x24.04, active 21.70x10.80)
+    "tft": dict(disp_pcb=(30, 24.04, 1.6), disp_panel=(24, 13.5, 1.5), disp_active=(21.7, 10.8)),
+}
+VARIANTS = {   # name: (board, display, description)
+    "supermini-oled": ("supermini", "oled", "SuperMini nRF52840 + OLED SSD1306 (main)"),
+    "xiao-oled": ("xiao", "oled", "XIAO nRF52840 + OLED SSD1306 (fallback)"),
+    "xiao-tft": ("xiao", "tft", "XIAO nRF52840 Plus / ESP32-S3 Plus + IPS TFT ST7735S"),
+}
+DEFAULT_VARIANT = "supermini-oled"
+
+
+def use(variant):
+    board, disp, _ = VARIANTS[variant]
+    g = globals()
+    g.update(BOARDS[board], **DISPLAYS[disp], variant=variant)
+    # mid-mount USB-C sits centred on the PCB; top-mount sits on it
+    g["usb_zc"] = mcu_z + (mcu[2] / 2 if usb_side == "end" else mcu[2] + 1.6)
+
+
 disp_c = (30, 0)
 win_t = 0.8
 batt = (30, 20, 5)
 batt_pos = (7.5, -15.5)
-mcu = (33.0, 18.0, 1.0)        # SuperMini nRF52840 (nice!nano v2 clone), USB-C to the hinge end (+X)
-mcu_pos = (28.6, -9.0)
-mcu_z = 6.8                    # above the LiPo (top at 6.6) and the MAX30102
 usb_w, usb_h = 9.5, 3.8
-usb_zc = mcu_z + mcu[2] / 2     # mid-mount USB-C, centred on the PCB
 max_pcb = (13, 14, 1.0)
 max_c = (44.5, 0)
 max_win = (8, 6)
@@ -59,6 +85,9 @@ btn_shelf_z = Ht - top_t - cap_flange_h - btn_tact_h
 sw_x = 12
 boss_pos = [(4.5, 13), (4.5, -13), (59, 12), (59, -12)]
 boss_d, screw_pilot, screw_clear = 5, 1.7, 2.3
+
+
+use(DEFAULT_VARIANT)
 
 
 # ================================================================ helpers
@@ -105,9 +134,14 @@ def top_cover():
     rw = (disp_active[0] + 4, disp_active[1] + 4)
     cut.append(cube(disp_c[0] - rw[0] / 2, disp_c[1] - rw[1] / 2, Ht - win_t, rw[0], rw[1], win_t + EPS))
     cut.append(cyl(top_t + 2 * EPS, 2.7).translate((btn_c[0], btn_c[1], Ht - top_t - EPS)))
-    uy = mcu_pos[1] + mcu[1] / 2  # USB-C through the end wall behind the hinge
-    cut.append(cube(L - wall - EPS, uy - usb_w / 2, usb_zc - usb_h / 2, wall + 2 * EPS, usb_w, usb_h))
-    cut.append(cube(L - 1.0, uy - 6.25, usb_zc - 3.5, 1.0 + EPS, 12.5, 7))
+    if usb_side == "end":  # USB-C through the end wall behind the hinge
+        uy = mcu_pos[1] + mcu[1] / 2
+        cut.append(cube(L - wall - EPS, uy - usb_w / 2, usb_zc - usb_h / 2, wall + 2 * EPS, usb_w, usb_h))
+        cut.append(cube(L - 1.0, uy - 6.25, usb_zc - 3.5, 1.0 + EPS, 12.5, 7))
+    else:                  # USB-C through the right side wall
+        ux = mcu_pos[0] + mcu[0] / 2
+        cut.append(cube(ux - usb_w / 2, inner_y - EPS, usb_zc - usb_h / 2, usb_w, wall + 2 * EPS, usb_h))
+        cut.append(cube(ux - 6.25, W / 2 - 1.0, usb_zc - 3.5, 12.5, 1.0 + EPS, 7))
     cut.append(cube(sw_x - 2, inner_y - EPS, plate_t, 4, wall + 2 * EPS, 2))
     for dx in (-2.5, 0, 2.5):
         cut.append(ycyl(1.5, wall + 2 * EPS, center=False).translate((buz_c[0] + dx, inner_y - EPS, plate_t + buz_h / 2)))
@@ -185,14 +219,27 @@ def pin():
 
 
 # ================================================================ ghost components (top frame)
+def mcu_parts():
+    if usb_side == "end":  # SuperMini: board with a cut-out for the mid-mount USB-C
+        uy = mcu_pos[1] + mcu[1] / 2
+        return {
+            "MCU board": cube(mcu_pos[0], mcu_pos[1], mcu_z, *mcu)
+                         - cube(mcu_pos[0] + mcu[0] - 7.0, uy - 4.6, mcu_z - EPS, 7.1, 9.2, mcu[2] + 2 * EPS),
+            "MCU parts": cube(mcu_pos[0] + 3, mcu_pos[1] + 2.5, mcu_z + mcu[2], 22, 13, 1.2),
+            "MCU USB-C": cube(mcu_pos[0] + mcu[0] - 6.9, uy - 4.5, usb_zc - 1.6, 7.5, 9, 3.2),
+        }
+    ux = mcu_pos[0] + mcu[0] / 2  # XIAO: USB-C and the RF shield on top of the board
+    return {
+        "MCU board": cube(mcu_pos[0], mcu_pos[1], mcu_z, *mcu),
+        "MCU USB-C": cube(ux - 4.5, mcu_pos[1] + mcu[1] - 7.3, mcu_z + mcu[2], 9, 7.5, 3.2),
+        "MCU parts": cube(mcu_pos[0] + 1.5, mcu_pos[1] + 1, mcu_z + mcu[2], mcu[0] - 3, 11, 2.2),
+    }
+
+
 def components():
-    uy = mcu_pos[1] + mcu[1] / 2
     return {
         "LiPo 502030": cube(batt_pos[0], batt_pos[1], plate_t, *batt),
-        "MCU board": cube(mcu_pos[0], mcu_pos[1], mcu_z, *mcu)          # cut-out for the mid-mount USB-C
-                     - cube(mcu_pos[0] + mcu[0] - 7.0, uy - 4.6, mcu_z - EPS, 7.1, 9.2, mcu[2] + 2 * EPS),
-        "MCU parts": cube(mcu_pos[0] + 3, mcu_pos[1] + 2.5, mcu_z + mcu[2], 22, 13, 1.2),
-        "MCU USB-C": cube(mcu_pos[0] + mcu[0] - 6.9, uy - 4.5, usb_zc - 1.6, 7.5, 9, 3.2),
+        **mcu_parts(),
         "display glass": cube(disp_c[0] - disp_panel[0] / 2, disp_c[1] - disp_panel[1] / 2, Ht - top_t - disp_panel[2], *disp_panel),
         "display PCB": cube(disp_c[0] - disp_pcb[0] / 2, disp_c[1] - disp_pcb[1] / 2, Ht - top_t - disp_panel[2] - disp_pcb[2], *disp_pcb),
         "MAX30102": cube(max_c[0] - max_pcb[0] / 2, max_c[1] - max_pcb[1] / 2, plate_t - 0.6, *max_pcb),
@@ -356,8 +403,10 @@ def render(path):
         ax.imshow(_raster(scene(**kw), el, az))
         ax.set_title(title, fontsize=13)
         ax.set_axis_off()
+    fig.suptitle(f"{variant}: {VARIANTS[variant][2]}", fontsize=15)
     fig.tight_layout()
     fig.savefig(path)
+    plt.close(fig)
     print("wrote", path)
 
 
@@ -370,7 +419,7 @@ def export_stl(outdir):
         "pad_top": pad_top(),
         "pad_bottom": pad_bottom(),
     }
-    outdir.mkdir(exist_ok=True)
+    outdir.mkdir(parents=True, exist_ok=True)
     for name, m in parts.items():
         mesh = m.to_mesh()
         v = np.asarray(mesh.vert_properties)[:, :3]
@@ -388,10 +437,25 @@ def export_stl(outdir):
 
 if __name__ == "__main__":
     here = Path(__file__).resolve().parent
-    args = sys.argv[1:] or ["check", "render"]
-    rc = check() if "check" in args else 0
-    if "render" in args:
-        render(here / "renders" / "overview.png")
-    if "stl" in args:
-        export_stl(here / "stl")
+    args = sys.argv[1:]
+    names = list(VARIANTS)
+    if "--variant" in args:
+        i = args.index("--variant")
+        v = args[i + 1]
+        del args[i:i + 2]
+        if v != "all":
+            if v not in VARIANTS:
+                sys.exit(f"unknown variant {v!r}, choose from: all, {', '.join(VARIANTS)}")
+            names = [v]
+    args = args or ["check", "render"]
+    rc = 0
+    for v in names:
+        use(v)
+        print(f"######## {v}: {VARIANTS[v][2]}")
+        if "check" in args:
+            rc |= check()
+        if "render" in args:
+            render(here / "renders" / f"overview-{v}.png")
+        if "stl" in args:
+            export_stl(here / "stl" / v)
     sys.exit(1 if rc else 0)

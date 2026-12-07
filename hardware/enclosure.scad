@@ -1,5 +1,6 @@
 // sim-pulseox: training fingertip pulse oximeter (simulator), enclosure v0.1
 // OpenSCAD, units mm.
+// Python port with collision check and preview renders: model.py (keep in sync).
 // Axes: X along the finger (0 = finger entry, L = hinge end), Y across, Z up.
 // "Top frame": Z = 0 is the underside of the top cover / top plate.
 //
@@ -60,9 +61,9 @@ win_t       = 0.8;              // clear acrylic/PET window
 batt        = [30, 20, 5];      // LiPo 502030 (~250 mAh); 602030 also fits
 batt_pos    = [7.5, -15.5];     // min corner (x, y)
 
-xiao        = [17.8, 21, 1.0];  // Seeed XIAO ESP32-C3, rotated, USB-C to +Y
+xiao        = [17.8, 21, 1.0];  // Seeed XIAO ESP32-S3 Plus, rotated, USB-C to +Y
 xiao_pos    = [38, -4.9];
-xiao_z      = 4.8;              // PCB underside, top frame
+xiao_z      = 5.2;              // PCB underside, top frame; room for wires on the back pads
 usb_w = 9.5; usb_h = 3.8;
 usb_zc      = xiao_z + xiao.z + 1.6;
 
@@ -172,12 +173,16 @@ module top_plate() {
 
 // TPU, glued under the plate; groove cradles the top of the finger
 module pad_top() {
-    difference() {
-        translate([2, -11, -top_pad_t]) cube([groove_end - 2, 22, top_pad_t]);
-        translate([-1, 0, -top_pad_t - (10 - top_pad_groove)])
-            rotate([0, 90, 0]) cylinder(r = 10, h = L);
-        translate([max_c.x - max_win.x/2, max_c.y - max_win.y/2, -top_pad_t - eps])
-            cube([max_win.x, max_win.y, top_pad_t + 2*eps]);
+    intersection() {
+        difference() {
+            translate([2, -11, -top_pad_t]) cube([groove_end - 3.5, 22, top_pad_t]);
+            translate([-1, 0, -top_pad_t - (10 - top_pad_groove)])
+                rotate([0, 90, 0]) cylinder(r = 10, h = L);
+            translate([max_c.x - max_win.x/2, max_c.y - max_win.y/2, -top_pad_t - eps])
+                cube([max_win.x, max_win.y, top_pad_t + 2*eps]);
+        }
+        // stay inside the bottom liner's free space
+        translate([0, 0, groove_z - (Hb + gap)]) rotate([0, 90, 0]) cylinder(r = groove_r - pad_t - 0.3, h = L);
     }
 }
 
@@ -200,8 +205,8 @@ module bottom_shell() {
                     translate([wall, 0, wall]) rbox(L - 2*wall, W - 2*wall, Hb, R - wall);
                     translate([cavity_x, -W/2, 0]) cube([L, W, Hb + 1]);
                 }
-                // notch in the rear wall: the plate swings down here when opened
-                translate([hx + 4, -inner_y, 10]) cube([L, 2*inner_y, Hb]);
+                // notch behind the hinge: the plate swings down here when opened
+                translate([hx + 2, -inner_y, 10]) cube([L, 2*inner_y, Hb]);
             }
             for (s = [-1, 1]) ear(s);
         }
@@ -210,11 +215,6 @@ module bottom_shell() {
         translate([-eps, 0, groove_z]) rotate([0, 90, 0]) cylinder(r1 = groove_r + 3, r2 = groove_r, h = 3);
         // hinge pin, through side walls and ears
         translate([hx, 0, hz]) ycyl(pin_d - 0.05, W + 2*eps);
-        // label on the underside, reads correctly from below
-        translate([L/2, 0, -eps]) mirror([1, 0, 0]) linear_extrude(0.6) {
-            translate([0, 4])  text("TRAINING ONLY", size = 4, halign = "center", valign = "center");
-            translate([0, -3]) text("NOT A MEDICAL DEVICE", size = 2.8, halign = "center", valign = "center");
-        }
     }
 }
 

@@ -7,8 +7,12 @@
 // Export one part at a time:
 //   openscad -D 'part="top_cover"' -o top_cover.stl enclosure.scad
 // Parts: assembly | top_cover | top_plate | bottom_shell | button_cap | pad_top | pad_bottom
+// Variants (same names as VARIANTS in model.py): pick the board and the display, e.g.
+//   openscad -D 'board="xiao"' -D 'display="tft"' -D 'part="top_cover"' -o top_cover.stl enclosure.scad
 
 part        = "assembly";
+board       = "supermini";  // supermini | xiao
+display     = "oled";       // oled | tft
 show_parts  = true;   // ghost components in the assembly view
 open_angle  = 0;      // assembly view: opening angle, 0..30 deg
 
@@ -52,20 +56,26 @@ top_pad_groove = 2.5;
 
 // ---------------------------------------------------------------- components
 // MEASURE your parts and update these before printing.
-disp_pcb    = [27.3, 27.8, 1.2];   // 0.96" OLED SSD1306 SPI module (typical listing), headers removed
-disp_panel  = [26.7, 19.26, 1.45]; // UG-2864HSWEG01 panel outline
-disp_active = [21.744, 10.864];    // UG-2864HSWEG01 active area
+oled = display == "oled";
+// OLED: 0.96" SSD1306 SPI module (typical listing), headers removed; panel and active area from UG-2864HSWEG01
+// TFT:  0.96" IPS ST7735S 80x160 module (lcdwiki MSP0961: PCB 30x24.04, active 21.70x10.80)
+disp_pcb    = oled ? [27.3, 27.8, 1.2]   : [30, 24.04, 1.6];
+disp_panel  = oled ? [26.7, 19.26, 1.45] : [24, 13.5, 1.5];
+disp_active = oled ? [21.744, 10.864]    : [21.7, 10.8];
 disp_c      = [30, 0];          // centre of the visible area
 win_t       = 0.8;              // clear acrylic/PET window
 
 batt        = [30, 20, 5];      // LiPo 502030 (~250 mAh); 602030 also fits
 batt_pos    = [7.5, -15.5];     // min corner (x, y)
 
-xiao        = [33.0, 18.0, 1.0]; // SuperMini nRF52840 (nice!nano v2 clone), USB-C to the hinge end (+X)
-xiao_pos    = [28.6, -9.0];
-xiao_z      = 6.8;              // PCB underside, top frame; above the LiPo and the MAX30102
+sm = board == "supermini";
+// SuperMini nRF52840 (nice!nano v2 clone): over the LiPo and the MAX30102, mid-mount USB-C to the hinge end (+X).
+// XIAO (nRF52840 / Plus / ESP32-S3 Plus, 21x17.8): rotated, top-mount USB-C to the right wall (+Y).
+mcu         = sm ? [33.0, 18.0, 1.0] : [17.8, 21, 1.0];
+mcu_pos     = sm ? [28.6, -9.0]      : [38, -4.9];
+mcu_z       = sm ? 6.8 : 5.2;       // PCB underside, top frame
 usb_w = 9.5; usb_h = 3.8;
-usb_zc      = xiao_z + xiao.z/2; // mid-mount USB-C, centred on the PCB
+usb_zc      = sm ? mcu_z + mcu.z/2 : mcu_z + mcu.z + 1.6;
 
 max_pcb     = [13, 14, 1.0];    // MAX30102 breakout, mounted sensor-down
 max_c       = [44.5, 0];
@@ -126,10 +136,16 @@ module top_cover() {
             cube([rw.x, rw.y, win_t + eps]);
         // button
         translate([btn_c.x, btn_c.y, Ht - top_t - eps]) cylinder(d = 5.4, h = top_t + 2*eps);
-        // USB-C through the end wall behind the hinge, plus an outer recess for the plug overmould
-        uy = xiao_pos.y + xiao.y/2;
-        translate([L - wall - eps, uy - usb_w/2, usb_zc - usb_h/2]) cube([wall + 2*eps, usb_w, usb_h]);
-        translate([L - 1.0, uy - 6.25, usb_zc - 3.5]) cube([1.0 + eps, 12.5, 7]);
+        // USB-C (SuperMini: end wall behind the hinge; XIAO: right wall), plus an outer recess for the plug overmould
+        if (sm) {
+            uy = mcu_pos.y + mcu.y/2;
+            translate([L - wall - eps, uy - usb_w/2, usb_zc - usb_h/2]) cube([wall + 2*eps, usb_w, usb_h]);
+            translate([L - 1.0, uy - 6.25, usb_zc - 3.5]) cube([1.0 + eps, 12.5, 7]);
+        } else {
+            ux = mcu_pos.x + mcu.x/2;
+            translate([ux - usb_w/2, inner_y - eps, usb_zc - usb_h/2]) cube([usb_w, wall + 2*eps, usb_h]);
+            translate([ux - 6.25, W/2 - 1.0, usb_zc - 3.5]) cube([12.5, 1.0 + eps, 7]);
+        }
         // slide-switch actuator slot
         translate([sw_x - 2, inner_y - eps, plate_t]) cube([4, wall + 2*eps, 2]);
         // buzzer sound holes (+Y wall, next to the buzzer)
@@ -239,14 +255,21 @@ module button_cap() {
 module components() {
     // LiPo
     color("silver", 0.6) translate([batt_pos.x, batt_pos.y, plate_t]) cube(batt);
-    // MCU board (cut-out for the mid-mount USB-C), parts, USB-C
-    uy = xiao_pos.y + xiao.y/2;
-    color("royalblue", 0.7) difference() {
-        translate([xiao_pos.x, xiao_pos.y, xiao_z]) cube(xiao);
-        translate([xiao_pos.x + xiao.x - 7.0, uy - 4.6, xiao_z - eps]) cube([7.1, 9.2, xiao.z + 2*eps]);
+    // MCU board, parts, USB-C
+    if (sm) {   // SuperMini: cut-out in the board for the mid-mount USB-C
+        uy = mcu_pos.y + mcu.y/2;
+        color("royalblue", 0.7) difference() {
+            translate([mcu_pos.x, mcu_pos.y, mcu_z]) cube(mcu);
+            translate([mcu_pos.x + mcu.x - 7.0, uy - 4.6, mcu_z - eps]) cube([7.1, 9.2, mcu.z + 2*eps]);
+        }
+        color("black", 0.8) translate([mcu_pos.x + 3, mcu_pos.y + 2.5, mcu_z + mcu.z]) cube([22, 13, 1.2]);
+        color("gray", 0.8) translate([mcu_pos.x + mcu.x - 6.9, uy - 4.5, usb_zc - 1.6]) cube([7.5, 9, 3.2]);
+    } else {    // XIAO: USB-C and RF shield on top
+        ux = mcu_pos.x + mcu.x/2;
+        color("royalblue", 0.7) translate([mcu_pos.x, mcu_pos.y, mcu_z]) cube(mcu);
+        color("gray", 0.8) translate([ux - 4.5, mcu_pos.y + mcu.y - 7.3, mcu_z + mcu.z]) cube([9, 7.5, 3.2]);
+        color("black", 0.8) translate([mcu_pos.x + 1.5, mcu_pos.y + 1, mcu_z + mcu.z]) cube([mcu.x - 3, 11, 2.2]);
     }
-    color("black", 0.8) translate([xiao_pos.x + 3, xiao_pos.y + 2.5, xiao_z + xiao.z]) cube([22, 13, 1.2]);
-    color("gray", 0.8) translate([xiao_pos.x + xiao.x - 6.9, uy - 4.5, usb_zc - 1.6]) cube([7.5, 9, 3.2]);
     // display
     color("black", 0.8) translate([disp_c.x - disp_panel.x/2, disp_c.y - disp_panel.y/2, Ht - top_t - disp_panel.z])
         cube(disp_panel);

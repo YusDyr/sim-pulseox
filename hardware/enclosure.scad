@@ -1,4 +1,4 @@
-// sim-pulseox: training fingertip pulse oximeter (simulator), enclosure v0.1
+// sim-pulseox: training fingertip pulse oximeter (simulator), enclosure v0.3
 // OpenSCAD, units mm.
 // Python port with collision check and preview renders: model.py (keep in sync).
 // Axes: X along the finger (0 = finger entry, L = hinge end), Y across, Z up.
@@ -52,26 +52,26 @@ top_pad_groove = 2.5;
 
 // ---------------------------------------------------------------- components
 // MEASURE your parts and update these before printing.
-disp_pcb    = [30, 19, 1.6];    // 0.96" IPS 80x160 ST7735S module, headers removed
-disp_panel  = [24, 13.5, 1.5];  // glass
-disp_active = [21.7, 10.8];     // visible area
+disp_pcb    = [27.3, 27.8, 1.2];   // 0.96" OLED SSD1306 SPI module (typical listing), headers removed
+disp_panel  = [26.7, 19.26, 1.45]; // UG-2864HSWEG01 panel outline
+disp_active = [21.744, 10.864];    // UG-2864HSWEG01 active area
 disp_c      = [30, 0];          // centre of the visible area
 win_t       = 0.8;              // clear acrylic/PET window
 
 batt        = [30, 20, 5];      // LiPo 502030 (~250 mAh); 602030 also fits
 batt_pos    = [7.5, -15.5];     // min corner (x, y)
 
-xiao        = [17.8, 21, 1.0];  // Seeed XIAO ESP32-S3 Plus, rotated, USB-C to +Y
-xiao_pos    = [38, -4.9];
-xiao_z      = 5.2;              // PCB underside, top frame; room for wires on the back pads
+xiao        = [33.0, 18.0, 1.0]; // SuperMini nRF52840 (nice!nano v2 clone), USB-C to the hinge end (+X)
+xiao_pos    = [28.6, -9.0];
+xiao_z      = 6.8;              // PCB underside, top frame; above the LiPo and the MAX30102
 usb_w = 9.5; usb_h = 3.8;
-usb_zc      = xiao_z + xiao.z + 1.6;
+usb_zc      = xiao_z + xiao.z/2; // mid-mount USB-C, centred on the PCB
 
 max_pcb     = [13, 14, 1.0];    // MAX30102 breakout, mounted sensor-down
 max_c       = [44.5, 0];
 max_win     = [8, 6];
 
-buz_d = 9; buz_h = 5.5; buz_c = [28, 11.8];   // passive magnetic buzzer 9x5.5
+buz_d = 9; buz_h = 5.5; buz_c = [20, 11.8];   // passive magnetic buzzer 9x5.5
 
 btn_c       = [9.5, 0];
 btn_tact_h  = 4.3;              // 6x6x4.3 tact switch
@@ -126,10 +126,10 @@ module top_cover() {
             cube([rw.x, rw.y, win_t + eps]);
         // button
         translate([btn_c.x, btn_c.y, Ht - top_t - eps]) cylinder(d = 5.4, h = top_t + 2*eps);
-        // USB-C: through-hole plus an outer recess for the plug overmould
-        ux = xiao_pos.x + xiao.x/2;
-        translate([ux - usb_w/2, inner_y - eps, usb_zc - usb_h/2]) cube([usb_w, wall + 2*eps, usb_h]);
-        translate([ux - 6.25, W/2 - 1.0, usb_zc - 3.5]) cube([12.5, 1.0 + eps, 7]);
+        // USB-C through the end wall behind the hinge, plus an outer recess for the plug overmould
+        uy = xiao_pos.y + xiao.y/2;
+        translate([L - wall - eps, uy - usb_w/2, usb_zc - usb_h/2]) cube([wall + 2*eps, usb_w, usb_h]);
+        translate([L - 1.0, uy - 6.25, usb_zc - 3.5]) cube([1.0 + eps, 12.5, 7]);
         // slide-switch actuator slot
         translate([sw_x - 2, inner_y - eps, plate_t]) cube([4, wall + 2*eps, 2]);
         // buzzer sound holes (+Y wall, next to the buzzer)
@@ -239,10 +239,14 @@ module button_cap() {
 module components() {
     // LiPo
     color("silver", 0.6) translate([batt_pos.x, batt_pos.y, plate_t]) cube(batt);
-    // XIAO + USB-C
-    color("royalblue", 0.7) translate([xiao_pos.x, xiao_pos.y, xiao_z]) cube(xiao);
-    color("gray", 0.8) translate([xiao_pos.x + xiao.x/2 - 4.5, xiao_pos.y + xiao.y - 7.3, xiao_z + xiao.z])
-        cube([9, 7.5, 3.2]);
+    // MCU board (cut-out for the mid-mount USB-C), parts, USB-C
+    uy = xiao_pos.y + xiao.y/2;
+    color("royalblue", 0.7) difference() {
+        translate([xiao_pos.x, xiao_pos.y, xiao_z]) cube(xiao);
+        translate([xiao_pos.x + xiao.x - 7.0, uy - 4.6, xiao_z - eps]) cube([7.1, 9.2, xiao.z + 2*eps]);
+    }
+    color("black", 0.8) translate([xiao_pos.x + 3, xiao_pos.y + 2.5, xiao_z + xiao.z]) cube([22, 13, 1.2]);
+    color("gray", 0.8) translate([xiao_pos.x + xiao.x - 6.9, uy - 4.5, usb_zc - 1.6]) cube([7.5, 9, 3.2]);
     // display
     color("black", 0.8) translate([disp_c.x - disp_panel.x/2, disp_c.y - disp_panel.y/2, Ht - top_t - disp_panel.z])
         cube(disp_panel);

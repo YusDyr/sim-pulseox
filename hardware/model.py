@@ -37,22 +37,22 @@ groove_r, groove_z, groove_end, cavity_x = 11.5, 13.7, 52, 53.5
 pad_t, top_pad_t, top_pad_groove = 1.5, 3.0, 2.5
 
 # ---------------------------------------------------------------- components (MEASURE)
-disp_pcb = (30, 19, 1.6)
-disp_panel = (24, 13.5, 1.5)
-disp_active = (21.7, 10.8)
+disp_pcb = (27.3, 27.8, 1.2)          # 0.96" OLED SSD1306 SPI module (typical listing)
+disp_panel = (26.7, 19.26, 1.45)      # UG-2864HSWEG01 panel outline
+disp_active = (21.744, 10.864)        # UG-2864HSWEG01 active area
 disp_c = (30, 0)
 win_t = 0.8
 batt = (30, 20, 5)
 batt_pos = (7.5, -15.5)
-mcu = (17.8, 21, 1.0)          # XIAO ESP32-S3 Plus, rotated, USB-C to +Y
-mcu_pos = (38, -4.9)
-mcu_z = 5.2                    # room under the board for wires on the back pads
+mcu = (33.0, 18.0, 1.0)        # SuperMini nRF52840 (nice!nano v2 clone), USB-C to the hinge end (+X)
+mcu_pos = (28.6, -9.0)
+mcu_z = 6.8                    # above the LiPo (top at 6.6) and the MAX30102
 usb_w, usb_h = 9.5, 3.8
-usb_zc = mcu_z + mcu[2] + 1.6
+usb_zc = mcu_z + mcu[2] / 2     # mid-mount USB-C, centred on the PCB
 max_pcb = (13, 14, 1.0)
 max_c = (44.5, 0)
 max_win = (8, 6)
-buz_d, buz_h, buz_c = 9, 5.5, (28, 11.8)
+buz_d, buz_h, buz_c = 9, 5.5, (20, 11.8)
 btn_c = (9.5, 0)
 btn_tact_h, cap_flange_h = 4.3, 0.8
 btn_shelf_z = Ht - top_t - cap_flange_h - btn_tact_h
@@ -105,9 +105,9 @@ def top_cover():
     rw = (disp_active[0] + 4, disp_active[1] + 4)
     cut.append(cube(disp_c[0] - rw[0] / 2, disp_c[1] - rw[1] / 2, Ht - win_t, rw[0], rw[1], win_t + EPS))
     cut.append(cyl(top_t + 2 * EPS, 2.7).translate((btn_c[0], btn_c[1], Ht - top_t - EPS)))
-    ux = mcu_pos[0] + mcu[0] / 2
-    cut.append(cube(ux - usb_w / 2, inner_y - EPS, usb_zc - usb_h / 2, usb_w, wall + 2 * EPS, usb_h))
-    cut.append(cube(ux - 6.25, W / 2 - 1.0, usb_zc - 3.5, 12.5, 1.0 + EPS, 7))
+    uy = mcu_pos[1] + mcu[1] / 2  # USB-C through the end wall behind the hinge
+    cut.append(cube(L - wall - EPS, uy - usb_w / 2, usb_zc - usb_h / 2, wall + 2 * EPS, usb_w, usb_h))
+    cut.append(cube(L - 1.0, uy - 6.25, usb_zc - 3.5, 1.0 + EPS, 12.5, 7))
     cut.append(cube(sw_x - 2, inner_y - EPS, plate_t, 4, wall + 2 * EPS, 2))
     for dx in (-2.5, 0, 2.5):
         cut.append(ycyl(1.5, wall + 2 * EPS, center=False).translate((buz_c[0] + dx, inner_y - EPS, plate_t + buz_h / 2)))
@@ -186,11 +186,13 @@ def pin():
 
 # ================================================================ ghost components (top frame)
 def components():
-    ux = mcu_pos[0] + mcu[0] / 2
+    uy = mcu_pos[1] + mcu[1] / 2
     return {
         "LiPo 502030": cube(batt_pos[0], batt_pos[1], plate_t, *batt),
-        "MCU board": cube(mcu_pos[0], mcu_pos[1], mcu_z, *mcu),
-        "MCU USB-C + shield": cube(ux - 4.5, mcu_pos[1] + mcu[1] - 7.3, mcu_z + mcu[2], 9, 7.5, 3.2),
+        "MCU board": cube(mcu_pos[0], mcu_pos[1], mcu_z, *mcu)          # cut-out for the mid-mount USB-C
+                     - cube(mcu_pos[0] + mcu[0] - 7.0, uy - 4.6, mcu_z - EPS, 7.1, 9.2, mcu[2] + 2 * EPS),
+        "MCU parts": cube(mcu_pos[0] + 3, mcu_pos[1] + 2.5, mcu_z + mcu[2], 22, 13, 1.2),
+        "MCU USB-C": cube(mcu_pos[0] + mcu[0] - 6.9, uy - 4.5, usb_zc - 1.6, 7.5, 9, 3.2),
         "display glass": cube(disp_c[0] - disp_panel[0] / 2, disp_c[1] - disp_panel[1] / 2, Ht - top_t - disp_panel[2], *disp_panel),
         "display PCB": cube(disp_c[0] - disp_pcb[0] / 2, disp_c[1] - disp_pcb[1] / 2, Ht - top_t - disp_panel[2] - disp_pcb[2], *disp_pcb),
         "MAX30102": cube(max_c[0] - max_pcb[0] / 2, max_c[1] - max_pcb[1] / 2, plate_t - 0.6, *max_pcb),
@@ -315,7 +317,7 @@ def render(path):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    comp_col = {"LiPo 502030": (0.72, 0.74, 0.82), "MCU board": (0.2, 0.35, 0.85), "MCU USB-C + shield": (0.62, 0.62, 0.65),
+    comp_col = {"LiPo 502030": (0.72, 0.74, 0.82), "MCU board": (0.2, 0.35, 0.85), "MCU parts": (0.1, 0.1, 0.12), "MCU USB-C": (0.62, 0.62, 0.65),
                 "display glass": (0.15, 0.15, 0.17), "display PCB": (0.1, 0.5, 0.2), "MAX30102": (0.6, 0.25, 0.7),
                 "MAX30102 parts": (0.45, 0.18, 0.55), "buzzer": (0.3, 0.3, 0.3), "slide switch": (0.95, 0.55, 0.1),
                 "button perfboard": (0.82, 0.66, 0.4), "tact switch": (0.12, 0.12, 0.12), "window": (0.72, 0.88, 0.98)}

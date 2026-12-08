@@ -14,7 +14,9 @@ LCD на макетке), поэтому конструкция своя.
 |---|---|
 | [`model.py`](model.py) | модель на Python (manifold3d): рендер, проверка пересечений, экспорт STL. OpenSCAD не нужен |
 | [`enclosure.scad`](enclosure.scad) | та же модель для OpenSCAD, параметры синхронизированы с `model.py` |
-| [`renders/`](renders/) | превью каждого варианта (закрыт, открыт на 30°, разрез, внутренности) и макеты экранов, таблица ниже |
+| [`renders/`](renders/) | превью каждого варианта (закрыт, открыт на 30°, разрез, внутренности), вид сверху с экраном в окне и макеты экранов, таблица ниже |
+| [`drawings.py`](drawings.py), [`drawings/`](drawings/) | чертежи A4 в масштабе 2:1 из той же модели: компоновка и крышка на каждый вариант, общие детали отдельно |
+| [`datasheets/`](datasheets/) | схемы плат, даташиты МК и периферии с обвязкой: [МК](datasheets/mcu/INDEX.md), [периферия](datasheets/periph/INDEX.md), [платы](datasheets/boards/) |
 | [`SOURCING.md`](SOURCING.md) | ссылки на AliExpress (£ и ₽): доноры, платы, дисплей, MAX30102, аккумулятор |
 | [`ALT-NRF52840.md`](ALT-NRF52840.md) | вариант на nRF52840 + BLE: распиновка, питание, стоимость, макет экрана |
 | [`OPTIONS.md`](OPTIONS.md) | какие бывают платы BLE и экраны (OLED / TFT / Sharp), токи, цены на aliexpress.ru |
@@ -27,20 +29,27 @@ uv run --no-project --with manifold3d --with matplotlib --with numpy python hard
 uv run --no-project --with manifold3d --with matplotlib --with numpy python hardware/model.py --variant xiao-oled check render
 # макеты экранов
 uv run --no-project --with matplotlib --with numpy python firmware/mockups/screen_mockup.py
+# чертежи и вид сверху с экраном (все варианты)
+uv run --no-project --with manifold3d --with matplotlib --with numpy python hardware/drawings.py
+# STL из enclosure.scad в OpenSCAD на другом Маке по SSH
+SCAD_HOST=user@host tools/scad_remote.sh /tmp/scad-remote
 ```
 
 Корпус один, а плата и экран бывают разные. Каждое сочетание собрано как вариант (`VARIANTS` в
 [`model.py`](model.py), `board` и `display` в [`enclosure.scad`](enclosure.scad)). Отличаются
 положение платы, вырез под USB-C и размеры модуля экрана; окно, петля и аккумулятор общие.
 
-| Вариант | Плата | Экран | Превью | Макет экрана |
-|---|---|---|---|---|
-| `supermini-oled` (основной) | [SuperMini nRF52840](https://aliexpress.ru/item/1005006282506884.html), USB-C в торец | [OLED SSD1306 128×64](https://aliexpress.ru/wholesale?SearchText=0.96+oled+ssd1306) | [overview-supermini-oled.png](renders/overview-supermini-oled.png) | [screen-oled.png](renders/screen-oled.png) |
-| `xiao-oled` (запасной) | [XIAO nRF52840](https://wiki.seeedstudio.com/XIAO_BLE/), USB-C в правую стенку | OLED SSD1306 128×64 | [overview-xiao-oled.png](renders/overview-xiao-oled.png) | [screen-oled.png](renders/screen-oled.png) |
-| `xiao-tft` | XIAO nRF52840 Plus ([ALT-NRF52840.md](ALT-NRF52840.md)) или XIAO ESP32-S3 Plus ([v0.2](https://github.com/YusDyr/sim-pulseox/blob/306a95c/hardware/README.md)) | [IPS TFT ST7735S 80×160](http://www.lcdwiki.com/0.96inch_IPS_Module) | [overview-xiao-tft.png](renders/overview-xiao-tft.png) | [screen-tft.png](renders/screen-tft.png) |
+| Вариант | Плата | Экран | Превью | Вид сверху | Чертежи |
+|---|---|---|---|---|---|
+| `supermini-oled` (основной) | [SuperMini nRF52840](https://aliexpress.ru/item/1005006282506884.html), USB-C в торец | [OLED SSD1306 128×64](https://aliexpress.ru/wholesale?SearchText=0.96+oled+ssd1306) | [overview](renders/overview-supermini-oled.png) | [face](renders/face-supermini-oled.png) | [PDF](drawings/supermini-oled.pdf): [компоновка](drawings/supermini-oled.png), [крышка](drawings/supermini-oled-cover.png) |
+| `xiao-oled` (запасной) | [XIAO nRF52840](https://wiki.seeedstudio.com/XIAO_BLE/), USB-C в правую стенку | OLED SSD1306 128×64 | [overview](renders/overview-xiao-oled.png) | [face](renders/face-xiao-oled.png) | [PDF](drawings/xiao-oled.pdf): [компоновка](drawings/xiao-oled.png), [крышка](drawings/xiao-oled-cover.png) |
+| `xiao-tft` | XIAO nRF52840 Plus ([ALT-NRF52840.md](ALT-NRF52840.md)) или XIAO ESP32-S3 Plus ([v0.2](https://github.com/YusDyr/sim-pulseox/blob/306a95c/hardware/README.md)) | [IPS TFT ST7735S 80×160](http://www.lcdwiki.com/0.96inch_IPS_Module) | [overview](renders/overview-xiao-tft.png) | [face](renders/face-xiao-tft.png) | [PDF](drawings/xiao-tft.pdf): [компоновка](drawings/xiao-tft.png), [крышка](drawings/xiao-tft-cover.png) |
 
 `check` проверяет компоненты против корпуса и друг друга, а также верхнюю половину против нижней
-при раскрытии на 0/10/20/30°, для каждого варианта. Ещё он печатает щель для пальца у датчика:
+при раскрытии на 0/10/20/30°, для каждого варианта. Макеты экранов: [OLED](renders/screen-oled.png),
+[TFT](renders/screen-tft.png). Пластина, нижняя половина и колпачок кнопки во всех вариантах одинаковы:
+[common.pdf](drawings/common.pdf) ([превью](drawings/common.png)). `enclosure.scad` в OpenSCAD 2026.10.11
+даёт те же объёмы деталей, что `model.py`, для всех трёх вариантов (проверено 2026-12-08). Ещё он печатает щель для пальца у датчика:
 сейчас 9.8 мм в закрытом положении и 15.6 мм при раскрытии. Все три варианта проходят без пересечений.
 
 ## Два пути
@@ -142,13 +151,16 @@ ESP32, разобрано в [OPTIONS.md](OPTIONS.md#платы-с-ble). Упр�
 | D7 | P0.11 | OLED RES | |
 | D8 | P1.04 | OLED DC | |
 | D9 | P1.06 | OLED CS | |
-| D21 | P0.31 (AIN7) | середина делителя 1M / 1M от B+ на GND, 100 нФ на GND | ~1.8 мкА постоянно |
+| D21 | P0.31 (AIN7) | по желанию: середина делителя 1M / 1M от B+ на GND, 100 нФ на GND | ~1.8 мкА постоянно. Можно не ставить: ZMK для nice!nano v2 меряет батарею внутренним АЦП по VDDH ([`zmk,battery-nrf-vddh`](https://github.com/zmkfirmware/zmk/blob/main/app/boards/nicekeyboards/nice_nano/nice_nano_nrf52840_zmk_2_0_0.overlay)), без внешних деталей. Во время зарядки так видно 5 В вместо батареи |
 | D10 / D16 | P0.09 / P0.10 | свободны | выводы NFC, как GPIO включаются в UICR |
 | D14, D15, D18, D19, D20 | P1.11, P1.13, P1.15, P0.02, P0.29 | свободны | P0.02, P0.29 с АЦП |
-| VCC | (P0.13) | OLED VCC, MAX30102 VIN, зуммер + | 3.3 В, отключается выводом P0.13: во сне всё периферийное обесточено. Полярность проверить на своей плате |
+| VCC | (P0.13) | OLED VCC, MAX30102 VIN, зуммер + | 3.3 В; HIGH на P0.13 включает, LOW выключает ([ZMK, v2: `GPIO_ACTIVE_HIGH`](https://github.com/zmkfirmware/zmk/blob/main/app/boards/nicekeyboards/nice_nano/nice_nano_nrf52840_zmk_2_0_0.overlay), [joric](https://github.com/joric/nrfmicro/wiki/Alternatives): у SuperMini по умолчанию включено подтяжкой). Во сне всё периферийное обесточено |
 | B+ / B− | | LiPo через слайд-выключатель | |
 
-OLED на SPI не требует вывода подсветки, поэтому 11 выводов заняты, 7 свободны. Без пальца прибор
+OLED на SPI не требует вывода подсветки, поэтому 11 выводов заняты, 7 свободны. SCK и MOSI стоят на
+выводах полной скорости; P1.04 (DC) и P1.06 (CS) у nRF52840 «только для низких частот»
+([таблица выводов MDBT50Q](datasheets/mcu/raytac-mdbt50q.pdf), разд. 2.5), но они переключаются раз на
+посылку, для них это не важно. Без пальца прибор
 показывает `---`: это определяет MAX30102. Заодно можно брать настоящий пульс обучаемого.
 
 ## BOM на один прибор
@@ -215,7 +227,6 @@ OLED на SPI не требует вывода подсветки, поэтом�
 - Размеры OLED-модуля, MAX30102 и SuperMini взяты типовые, у разных продавцов они разные: в коде
   помечены `MEASURE`. У OLED видимая область может стоять не по центру панели.
 - Высота деталей на SuperMini (заложено 1.2 мм) и вылет USB-C за край платы не измерены.
-- Полярность отключения VCC выводом P0.13 у конкретного клона.
 - Проверка пересечений моделирует компоненты параллелепипедами; провода и выводы не учтены.
 - Усилие пружины подбирается на месте: при коротком хвосте (7 мм) нужна мягкая пружина.
 

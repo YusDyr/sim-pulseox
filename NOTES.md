@@ -34,6 +34,8 @@
 | 2026-12-07 | Экран OLED SSD1306 вместо TFT | ~5 мА на нашей картинке против 23 мА подсветки TFT; видимая область та же, окно не меняется | [OPTIONS.md](hardware/OPTIONS.md#экран-oled-экономичнее-tft-в-4-раза) |
 | 2026-12-07 | v0.3: SuperMini nRF52840 основной, XIAO nRF52840 запасной | 290 ₽ против 1262 ₽, 21 вывод, зарядка есть; влезает над аккумулятором | [PR #6](https://github.com/YusDyr/sim-pulseox/pull/6) |
 | 2026-12-07 | Рендеры и STL по вариантам; обзор готовых моделей и проектов | | [PR #7](https://github.com/YusDyr/sim-pulseox/pull/7), [PRIOR-ART.md](hardware/PRIOR-ART.md) |
+| 2026-12-08 | Чертежи A4 2:1 и вид сверху с экраном генерируются из `model.py` | размеры на чертеже не расходятся с моделью и STL | [drawings.py](hardware/drawings.py) |
+| 2026-12-08 | Делитель батареи на SuperMini по желанию, D21 можно освободить | ZMK меряет батарею по VDDH | [README](hardware/README.md#распиновка-supermini-nrf52840) |
 
 ## Проверенные факты
 
@@ -47,22 +49,34 @@
 | Соответствие выводов Pro Micro D0…D21 → GPIO nRF52840 у nice!nano | [ZMK: arduino_pro_micro_pins.dtsi](https://github.com/zmkfirmware/zmk/blob/main/app/module/boards/nicekeyboards/nice_nano/arduino_pro_micro_pins.dtsi) |
 | XIAO nRF52840: 11 выводов + 2 NFC, батарея на P0.31 через делитель, включаемый P0.14 (читать только при LOW) | [Seeed wiki](https://wiki.seeedstudio.com/XIAO_BLE/) |
 | XIAO MG24: сон 1.95 мкА, батарея на PD4 (включается PD3); после EM4 может перестать прошиваться, лечится PC1 на GND при сбросе | [Seeed wiki](https://wiki.seeedstudio.com/xiao_mg24_getting_started/) |
+| OLED UG-2864HSWEG01: шаг пикселя 0.17 × 0.17 мм | [даташит, разд. 1.2](hardware/datasheets/periph/wisechip-ug2864hsweg01-datasheet.pdf) |
+| SuperMini / nice!nano v2: HIGH на P0.13 включает VCC, LOW выключает; на SuperMini подтяжка к VDDH держит VCC включённым (10 МОм с апреля 2024, у ранних 5.6 кОм, отсюда утечка 700 мкА) | [ZMK v2 overlay](https://github.com/zmkfirmware/zmk/blob/main/app/boards/nicekeyboards/nice_nano/nice_nano_nrf52840_zmk_2_0_0.overlay), [joric](https://github.com/joric/nrfmicro/wiki/Alternatives) |
+| Батарею nice!nano v2 ZMK меряет внутренним АЦП по VDDH (`zmk,battery-nrf-vddh`), без делителя; при зарядке видно 5 В | [ZMK v2 overlay](https://github.com/zmkfirmware/zmk/blob/main/app/boards/nicekeyboards/nice_nano/nice_nano_nrf52840_zmk_2_0_0.overlay) |
+| nRF52840: P0.02/03/09/10/28–31, P1.01–07, P1.10–15 только для низких частот (стандартный ток). У нас на них только DC и CS дисплея | [Raytac MDBT50Q, разд. 2.5](hardware/datasheets/mcu/raytac-mdbt50q.pdf) |
+| `enclosure.scad` в OpenSCAD 2026.10.11 даёт те же объёмы деталей, что `model.py`, во всех вариантах | [tools/scad_remote.sh](tools/scad_remote.sh), 2026-12-08 |
 | Готового открытого муляжа оксиметра с экраном и управлением нет; ближайшие модели и проекты | [PRIOR-ART.md](hardware/PRIOR-ART.md) |
 | Пустых корпусов оксиметра на aliexpress.ru нет; целый донор стоит 99–340 ₽ | [PRIOR-ART.md](hardware/PRIOR-ART.md#корпуса-заготовки) |
 
 ## Не проверено
 
-- Размеры платы OLED-модуля и смещение видимой области относительно панели (у продавцов разные).
+- Размеры платы OLED-модуля и смещение видимой области относительно панели (у продавцов разные;
+  чертежа модуля не нашлось, есть только панель UG-2864).
 - Высота деталей на SuperMini (заложено 1.2 мм) и вылет USB-C за край платы.
-- Полярность отключения VCC выводом P0.13 у конкретного клона: у nice!nano v1 HIGH = выкл., по
-  joric у клонов LOW = выкл.
-- Ток цветного OLED SSD1331: даташит не открылся.
+- Ток цветного OLED SSD1331: в [даташите](hardware/datasheets/periph/solomonsystech-ssd1331-datasheet.pdf)
+  ток сегментов задаётся резистором IREF, готовой цифры потребления модуля нет.
 - Есть ли плата защиты (PCM) у аккумуляторов 502030 в выбранных лотах.
-- Модуль MAX30102: размеры платы 13×14 мм в модели, на AliExpress бывают 18–22 мм.
+- Модуль MAX30102: размеры платы 13×14 мм в модели, на AliExpress бывают 18–22 мм; даташит Analog
+  скриптом не скачивается.
+- Подсказки из чужих STEP-моделей (габарит по точкам файла, не замер): SuperMini 17.8×33.8×3.3
+  ([KOMETA](https://github.com/inpudiy/KOMETA/blob/main/PCB/lib/step/SuperMini_FlatConnector.step)),
+  модуль MAX30102 14×18 ([usini](https://github.com/usini/usini_kicad_sensors/blob/main/usini_sensors.pretty/MAX30102.step)),
+  модуль OLED 0.96" 28×29 ([diogoalmeida34](https://github.com/diogoalmeida34/footprints-kicad/tree/main/Displays)).
+  У нас в модели MAX30102 13×14: если модуль 14×18, выемка в пластине не подойдёт.
 - Ток ~5 мА у OLED и 8–12 мА на весь прибор — оценки, не замеры.
-- `enclosure.scad` после добавления вариантов не прогонялся в OpenSCAD.
 - Alibaba, Made-in-China, Global Sources, Thingiverse, GrabCAD: скриптам не отвечают (капча,
   Cloudflare), там не искали.
+- Не скачаны: Nordic nRF52840 PS (PDF), даташит Ebyte E73, схемы nice!nano и SuperMini в PDF
+  (есть картинка схемы в [boards/](hardware/datasheets/boards/)).
 
 ## Как искать
 
@@ -71,7 +85,8 @@
 | Цены aliexpress.ru | `POST https://aliexpress.ru/aer-jsonapi/v1/search` с `{"searchText": …, "page": 1}`, cookies живой сессии Firefox, заголовки Origin/Referer. Лоты в `data.productsFeed.productsV2[].snippetContainer.itemData`. Обычный HTML-поиск товаров не содержит, WebFetch уходит в цикл редиректов. Два быстрых запроса подряд дают `FAIL_SYS_USER_VALIDATE`: открыть поиск в Firefox и выдерживать 25–45 с | [tools/aer_search.sh](tools/aer_search.sh), [tools/aer_parse.py](tools/aer_parse.py) |
 | 3D-модели | Printables GraphQL `searchPrints2`, MakerWorld `search-service/select/design2`; оба отвечают без авторизации | [tools/model_search.sh](tools/model_search.sh) |
 | Открытые проекты | `gh search repos "<запрос>" --json fullName,stargazersCount,license,description`; лицензию и дату проверять через `gh api repos/<owner>/<repo>` (в выдаче поиска и в пересказах дата обновления бывает неверной) | — |
-| Даташиты PDF | скачать и читать текст через `pypdf` | — |
+| Даташиты PDF | скачать и читать текст через `pypdf`; сохранённые лежат в [hardware/datasheets/](hardware/datasheets/) | — |
+| OpenSCAD | на MBP-Anna (`dyr@MacBook-Pro-Anna.local`, ключ SSH, оболочка fish: команды через `/bin/bash -c`), установлен `openscad@snapshot` (обычный cask не проходит Gatekeeper) | [tools/scad_remote.sh](tools/scad_remote.sh) |
 
 ## Дальше
 

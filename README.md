@@ -4,3 +4,5 @@ Training fingertip pulse oximeter for rescuer and medic drills. It measures noth
 
 - `hardware/`: enclosure model, layout, pin map, BOM, assembly notes.
 - `firmware/`: later.
+- [`NOTES.md`](NOTES.md): conventions, decisions, verified facts, open questions, how to search prices and models.
+- `tools/`: search scripts for aliexpress.ru, Printables and MakerWorld.

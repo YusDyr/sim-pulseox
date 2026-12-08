@@ -20,6 +20,20 @@
 | [Pulse Oximetry MAX30102 & ESP32 Bracelet](https://makerworld.com/en/models/2275999) | CC BY-NC-SA | браслет под MAX30102, ESP32 и LiPo 500 мА·ч | не по форме |
 | [MAX30102 clip (PROTOTYPE系列)](https://makerworld.com/en/models/1574682) | Standard Digital File License | держатель модуля MAX30102 | мелочь, можно не брать |
 
+Ещё модели, полезные по частям (лицензии проверены 2026-12-08):
+
+| Модель | Лицензия | Чем полезна |
+|---|---|---|
+| [ESP32 SuperMini Enclosure with 0.96" OLED](https://www.printables.com/model/1253667-esp32-supermini-enclosure-with-096-oled-display) (Joe Craft) | CC BY-SA | плата формата SuperMini и OLED 0.96" в одном корпусе: как закреплён модуль экрана |
+| [Pro-micro nicenano nrf52840 dongle case](https://www.printables.com/model/1285346-pro-micro-nicenano-nrf52840-dongle-case) | CC0 | посадка платы Pro Micro / nice!nano и вырез USB-C |
+| [OpenPuck Case (Pro Micro NRF52840)](https://www.printables.com/model/1830063-openpuck-case-pro-micro-nrf52840) | CC0 | то же, второй пример |
+| [Spring hinge](https://www.printables.com/model/759250-spring-hinge) | CC0 | петля с пружиной, печатается целиком |
+| [Torsion Spring](https://www.printables.com/model/380701-torsion-spring) | CC BY-NC-SA | печатная пружина кручения вместо проволочной |
+| [Clamshell Parts Box](https://makerworld.com/en/models/786443) (Nick Johnson) | CC BY-SA | раскладушка на петле: геометрия петли и защёлки |
+| [ESP32-C6 Touch LCD1.47 with 502030 battery case](https://makerworld.com/en/models/3093258) | MakerWorld Exclusive | укладка аккумулятора 502030, только смотреть |
+| [SSD1306/SH1107 OLED Display Case](https://makerworld.com/en/models/1227573) | Standard Digital File | крепление модуля OLED на защёлках, только смотреть |
+| [openoximeter/springfingerclip](https://gitlab.com/openoximeter/springfingerclip) | CERN-OHL-S v2 | клипса оксиметра на пружине от прищепки: дешёвая пружина под нашу петлю |
+
 Thingiverse и GrabCAD закрыты Cloudflare от скриптов. Там надо искать руками:
 [Thingiverse](https://www.thingiverse.com/search?q=pulse+oximeter&type=things),
 [GrabCAD](https://grabcad.com/library?query=pulse%20oximeter). На Printables и MakerWorld я искал по
@@ -61,6 +75,7 @@ Thingiverse и GrabCAD закрыты Cloudflare от скриптов. Там �
 | [Pulse Physiology Engine](https://pulse.kitware.com/) (Kitware) | Apache-2.0 | физиологическая модель: SpO2, ЧСС, давление в ответ на гипоксию, кровопотерю, лекарства | если инструктору нужен «живой» пациент, а не заданные руками цифры. Тяжёлый, считать на ноутбуке и слать значения по BLE |
 | [MPSimulator](https://github.com/hankersyan/MPSimulator) | Apache-2.0, ★16, 2019 | симулятор мониторов Philips IntelliVue | пример раскладки экрана монитора |
 | [signove/vital-sign-simulator](https://github.com/signove/vital-sign-simulator) | MIT, ★6, 2020 | Raspberry Pi генерирует ЭКГ для настоящих мониторов, управление из веба | схема «веб-страница → железо», но только ЭКГ |
+| [Shishir3D/CPR-Feedback](https://github.com/Shishir3D/CPR-Feedback) | Unlicense, 2023 | тренажёр СЛР с обратной связью по BLE | пример учебного устройства на BLE |
 
 ### Самодельные оксиметры
 
@@ -69,6 +84,7 @@ Thingiverse и GrabCAD закрыты Cloudflare от скриптов. Там �
 | [jeffmer/tinyPulsePPG](https://github.com/jeffmer/tinyPulsePPG) | Unlicense, ★144 | ATtiny85, MAX30102, OLED SSD1306 128×32, корпус в OpenSCAD | бегущая плетизмограмма на маленьком OLED, драйверы SSD1306 и MAX30102 без библиотек, корпус. Лицензия позволяет брать всё |
 | [SMotlaq/open-watch](https://github.com/SMotlaq/open-watch) | MIT, ★271 | STM32F030, MAX30102, OLED 1.3", HC-05, TP4056, плата и корпус | полный открытый проект с платой: пример для нашей v2 |
 | [coniferconifer/ESP32_MAX30102_simple-SpO2_plotter](https://github.com/coniferconifer/ESP32_MAX30102_simple-SpO2_plotter) | Apache-2.0, ★66 | ESP32, MAX30102 | простое определение пальца и SpO2 по сырым RED/IR, если захотим показывать настоящий пульс |
+| [nabdh-vital-signs-prototype](https://github.com/Abdulaziz-kh-Hatem/nabdh-vital-signs-prototype) | нет лицензии, 2026-09 | AD8232 (ЭКГ), MAX30102, печатный корпус | только посмотреть корпус под MAX30102 |
 | [kmakise/Oximeter](https://github.com/kmakise/Oximeter) | нет лицензии, ★236 | STM32, MAX30100/30102, экран | только посмотреть |
 
 ### Куски прошивки и софта

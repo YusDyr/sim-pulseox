@@ -35,6 +35,7 @@
 | 2026-12-07 | v0.3: SuperMini nRF52840 основной, XIAO nRF52840 запасной | 290 ₽ против 1262 ₽, 21 вывод, зарядка есть; влезает над аккумулятором | [PR #6](https://github.com/YusDyr/sim-pulseox/pull/6) |
 | 2026-12-07 | Рендеры и STL по вариантам; обзор готовых моделей и проектов | | [PR #7](https://github.com/YusDyr/sim-pulseox/pull/7), [PRIOR-ART.md](hardware/PRIOR-ART.md) |
 | 2026-12-08 | Чертежи A4 2:1 и вид сверху с экраном генерируются из `model.py` | размеры на чертеже не расходятся с моделью и STL | [drawings.py](hardware/drawings.py) |
+| 2026-12-08 | Звук как у настоящих мониторов: тон на каждый удар, высота падает с SpO2 (шаг на каждый процент, логарифмическая шкала); сначала проверить громкость зуммера | обучаемые привыкают слышать падение сатурации | [README](hardware/README.md#звук), [Loeb 2016](https://pubmed.ncbi.nlm.nih.gov/27028772/) |
 | 2026-12-08 | Делитель батареи на SuperMini по желанию, D21 можно освободить | ZMK меряет батарею по VDDH | [README](hardware/README.md#распиновка-supermini-nrf52840) |
 
 ## Проверенные факты
@@ -72,6 +73,7 @@
   модуль MAX30102 14×18 ([usini](https://github.com/usini/usini_kicad_sensors/blob/main/usini_sensors.pretty/MAX30102.step)),
   модуль OLED 0.96" 28×29 ([diogoalmeida34](https://github.com/diogoalmeida34/footprints-kicad/tree/main/Displays)).
   У нас в модели MAX30102 13×14: если модуль 14×18, выемка в пластине не подойдёт.
+- Громкость магнитного зуммера ⌀9 на 400–900 Гц: резонанс у таких обычно 2.7–4 кГц, так что может быть тихо.
 - Ток ~5 мА у OLED и 8–12 мА на весь прибор — оценки, не замеры.
 - Alibaba, Made-in-China, Global Sources, Thingiverse, GrabCAD: скриптам не отвечают (капча,
   Cloudflare), там не искали.
@@ -93,6 +95,7 @@
 - Заказать 2–3 SuperMini (красные TENSTAR), OLED SSD1306 SPI 7 pin, MAX30102, LiPo 502030 с защитой;
   измерить, обновить `MEASURE` в обеих моделях, перепроверить `check`.
 - Пробная печать петли и пружины.
+- Проба громкости зуммера: 400 / 600 / 900 Гц и 2.7 кГц, 30 см, открыто и за стенкой ([README](hardware/README.md#звук)).
 - Посмотреть механику муляжа CEBOMED (мягкий низ из TPU) и корпус tinyPulsePPG.
 - Прошивка: GATT-сервис из [ALT-NRF52840.md](hardware/ALT-NRF52840.md#как-это-устроено), по желанию
   стандартный 0x1822 рядом; пульт инструктора на Web Bluetooth.
